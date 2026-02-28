@@ -13,17 +13,20 @@ router.use(authMiddleware);
 // Helper: get today's date string in YYYY-MM-DD
 function todayStr() {
   const now = new Date();
-  return now.getFullYear() + '-' +
-    String(now.getMonth() + 1).padStart(2, '0') + '-' +
-    String(now.getDate()).padStart(2, '0');
+  const options = { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' };
+  // Format returns "DD/MM/YYYY" in id-ID normally, let's parse it safely
+  const parts = new Intl.DateTimeFormat('id-ID', options).formatToParts(now);
+  const year = parts.find(p => p.type === 'year').value;
+  const month = parts.find(p => p.type === 'month').value;
+  const day = parts.find(p => p.type === 'day').value;
+  return `${year}-${month}-${day}`;
 }
 
 // Helper: get current time string in HH:MM:SS
 function nowTimeStr() {
   const now = new Date();
-  return String(now.getHours()).padStart(2, '0') + ':' +
-    String(now.getMinutes()).padStart(2, '0') + ':' +
-    String(now.getSeconds()).padStart(2, '0');
+  const options = { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+  return now.toLocaleTimeString('id-ID', options).replace(/\./g, ':');
 }
 
 // GET /api/employee/dashboard

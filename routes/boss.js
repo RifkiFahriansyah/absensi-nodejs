@@ -13,9 +13,12 @@ router.use(authMiddleware);
 // Helper: today string
 function todayStr() {
   const now = new Date();
-  return now.getFullYear() + '-' +
-    String(now.getMonth() + 1).padStart(2, '0') + '-' +
-    String(now.getDate()).padStart(2, '0');
+  const options = { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' };
+  const parts = new Intl.DateTimeFormat('id-ID', options).formatToParts(now);
+  const year = parts.find(p => p.type === 'year').value;
+  const month = parts.find(p => p.type === 'month').value;
+  const day = parts.find(p => p.type === 'day').value;
+  return `${year}-${month}-${day}`;
 }
 
 // GET /api/boss/dashboard
@@ -39,7 +42,11 @@ router.get('/dashboard', async (req, res) => {
     // Chart data
     const month = req.query.chart_month || (() => {
       const now = new Date();
-      return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+      const options = { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit' };
+      const parts = new Intl.DateTimeFormat('id-ID', options).formatToParts(now);
+      const year = parts.find(p => p.type === 'year').value;
+      const mon = parts.find(p => p.type === 'month').value;
+      return `${year}-${mon}`;
     })();
 
     const [year, mon] = month.split('-').map(Number);
@@ -115,9 +122,13 @@ router.get('/monitor', async (req, res) => {
 
     // Format date
     const now = new Date();
-    const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-    const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    const dateStr = `${days[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    const dateStr = new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      weekday: 'long',
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    }).format(now);
 
     return res.json({
       employees: result,
@@ -407,7 +418,11 @@ router.get('/reports', async (req, res) => {
   try {
     const month = req.query.month || (() => {
       const now = new Date();
-      return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+      const options = { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit' };
+      const parts = new Intl.DateTimeFormat('id-ID', options).formatToParts(now);
+      const year = parts.find(p => p.type === 'year').value;
+      const mon = parts.find(p => p.type === 'month').value;
+      return `${year}-${mon}`;
     })();
     const employeeId = req.query.employee_id || null;
 
